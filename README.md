@@ -1,189 +1,58 @@
 # College Admission Management System
 
-A comprehensive Java-based desktop application for managing college admissions with a modern GUI interface, database integration, and advanced features like dark mode.
+A Java desktop app for managing college admissions: register students, search records, and generate a ranked merit list, backed by MySQL.
 
-## 🌟 Features
+![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)
+![Swing](https://img.shields.io/badge/GUI-Swing-5382A1)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 
-- **Modern GUI Interface**: Clean, responsive design with dark mode support
-- **Student Management**: Add, search, and manage student records
-- **Database Integration**: MySQL database with comprehensive schema
-- **Dark Mode**: Toggle between light and dark themes
-- **Real-time Search**: Instant student search functionality
-- **Data Validation**: Robust input validation and error handling
-- **Export Capabilities**: Export student data to CSV format
+## Features
 
-## 🏗️ Project Structure
+- Swing GUI with a light / dark theme toggle (`SimpleGUI`)
+- Console version for the same operations (`SimpleConsoleApp`, or `Main --console`)
+- Add, search and list students with input validation
+- Merit list ranked by marks, exported to `merit_list.csv` with timestamped backups
+- DAO layer over JDBC with custom exceptions
+- Servlet classes (`controller/`) for an optional web version: add, list and CSV export
 
-```
-CollegeAdmissionManagementSystem/
-├── src/
-│   ├── main/                    # Main application classes
-│   │   ├── SimpleGUI.java      # Main GUI application with dark mode
-│   │   ├── SimpleConsoleApp.java # Console version
-│   │   ├── MainGUI.java        # Alternative GUI implementation
-│   │   └── Main.java           # Entry point
-│   ├── dao/                    # Data Access Objects
-│   │   ├── DBConnection.java   # Database connection management
-│   │   ├── SimpleStudentDAO.java # Student data operations
-│   │   └── DAOException.java   # Custom exception handling
-│   ├── model/                  # Data models
-│   │   ├── Student.java        # Student entity
-│   │   ├── SimpleStudent.java  # Simplified student model
-│   │   ├── Course.java         # Course entity
-│   │   └── Application.java    # Application entity
-│   ├── controller/             # Web controllers (for web version)
-│   └── service/                # Business logic layer
-├── database/
-│   └── schema.sql             # Complete database schema
-├── lib/                       # External libraries
-│   └── mysql-connector-j-9.5.0/ # MySQL JDBC driver
-├── build.ps1                  # PowerShell build script
-└── README.md                  # This file
-```
+## Run it
 
-## 🚀 Getting Started
+Needs JDK 17+ and MySQL 8.
 
-### Prerequisites
+**1. Create the database**
 
-- **Java Development Kit (JDK) 17 or higher**
-- **MySQL Server 8.0 or higher**
-- **PowerShell** (for Windows users)
-- **Git** (for version control)
-
-### Installation Steps
-
-1. **Clone the Repository**
-   ```bash
-   git clone https://github.com/yourusername/CollegeAdmissionManagementSystem.git
-   cd CollegeAdmissionManagementSystem
-   ```
-
-2. **Set up MySQL Database**
-   ```bash
-   # Login to MySQL (use your root password)
-   mysql -u root -p
-   
-   # Create the database
-   CREATE DATABASE college_admission_db;
-   
-   # Exit MySQL
-   exit
-   
-   # Import the schema
-   mysql -u root -p college_admission_db < database/schema.sql
-   ```
-
-3. **Configure Database Connection**
-   - Open `src/dao/DBConnection.java`
-   - Update the following constants if needed:
-     ```java
-     private static final String URL = "jdbc:mysql://localhost:3306/college_admission_db";
-     private static final String USER = "root";
-     private static final String PASSWORD = "your_mysql_password";
-     ```
-
-4. **Build the Project**
-   ```bash
-   # Using PowerShell (Recommended)
-   ./build.ps1
-   
-   # Or manually compile
-   javac -cp "lib/*;src" -d out/classes src/main/*.java src/dao/*.java src/model/*.java
-   ```
-
-5. **Run the Application**
-   ```bash
-   # Run the modern GUI with dark mode
-   java -cp "out/classes;lib/mysql-connector-j-9.5.0/*" main.SimpleGUI
-   
-   # Or run the console version
-   java -cp "out/classes;lib/mysql-connector-j-9.5.0/*" main.SimpleConsoleApp
-   ```
-
-## 💻 Usage Guide
-
-### GUI Application (Recommended)
-
-1. **Launch**: Run `SimpleGUI.java` for the modern interface
-2. **Add Students**: Click "➕ Add Student" button
-3. **Search**: Use the search bar to find students by name or ID
-4. **Refresh**: Click "🔄 Refresh" to update the student list
-5. **Dark Mode**: Toggle "🌙 Dark Mode" for comfortable viewing
-6. **Exit**: Click "❌ Exit" to close the application
-
-### Console Application
-
-1. **Launch**: Run `SimpleConsoleApp.java` for command-line interface
-2. **Menu Options**:
-   - Add new student records
-   - View all students
-   - Search for specific students
-   - Update student information
-   - Delete student records
-
-## 🛠️ Database Schema
-
-The system includes a comprehensive database with the following tables:
-
-- **Students**: Student information (ID, name, email, phone, etc.)
-- **Courses**: Course details and availability
-- **Departments**: Academic departments
-- **Applications**: Student admission applications
-- **AcademicYears**: Academic year management
-- **CoursePrerequisites**: Course prerequisite relationships
-- **Views**: Predefined views for reporting
-
-## 🔧 Troubleshooting
-
-### Common Issues
-
-1. **"MySQL JDBC driver not found"**
-   - Ensure `mysql-connector-j-9.5.0.jar` is in the `lib/mysql-connector-j-9.5.0/` directory
-   - Check that the classpath includes the correct path to the JAR file
-
-2. **"Access denied for user 'root'@'localhost'"**
-   - Verify MySQL credentials in `DBConnection.java`
-   - Ensure MySQL server is running
-   - Check that the root user has proper permissions
-
-3. **"Database 'college_admission_db' doesn't exist"**
-   - Run the database creation command: `mysql -u root -p -e "CREATE DATABASE college_admission_db"`
-   - Import the schema: `mysql -u root -p college_admission_db < database/schema.sql`
-
-4. **Compilation Errors**
-   - Ensure JDK 17+ is installed: `java -version`
-   - Check that all dependencies are in the `lib/` directory
-   - Use the provided PowerShell build script for consistency
-
-### Build Issues
-
-If the PowerShell script doesn't work:
 ```bash
-# Manual compilation
-javac -cp "lib/*;src" -d bin src/main/*.java src/dao/*.java src/model/*.java
-
-# Manual execution
-java -cp "bin;lib/mysql-connector-j-9.5.0/*" main.SimpleGUI
+mysql -u root -p -e "CREATE DATABASE college_admission_db"
+mysql -u root -p college_admission_db < database/schema.sql
 ```
 
-## 📝 Code Comments
+**2. Set your MySQL password** in `src/dao/DBConnection.java` (`USER` and `PASSWORD`).
 
-The codebase includes comprehensive comments explaining:
+**3. Compile and run** (Windows; on macOS / Linux replace `;` with `:` in the classpath)
 
-- **Database Operations**: Connection pooling and SQL queries
-- **GUI Components**: Event handling and UI updates
-- **Data Models**: Entity relationships and validation
-- **Error Handling**: Exception management and user feedback
-- **Dark Mode**: Theme switching implementation
+```bash
+javac -cp "lib/mysql-connector-j-9.5.0/*;src" -d out/classes src/main/*.java src/dao/*.java src/model/*.java
+java  -cp "out/classes;lib/mysql-connector-j-9.5.0/*" main.SimpleGUI          # GUI
+java  -cp "out/classes;lib/mysql-connector-j-9.5.0/*" main.SimpleConsoleApp   # console
+```
 
+Or run `./build.ps1` in PowerShell. More detail: [SETUP_GUIDE.md](SETUP_GUIDE.md).
 
+## Project structure
 
-## 🙏 Acknowledgments
+```
+src/
+  main/        SimpleGUI (Swing), SimpleConsoleApp, MainGUI, Main
+  dao/         DBConnection, StudentDAO, CourseDAO, ApplicationDAO, DAOException
+  model/       Student, Course, Application
+  service/     AdmissionService (merit list + CSV export)
+  controller/  servlets for the web version
+database/      schema.sql
+lib/           MySQL JDBC driver and servlet APIs
+```
 
-- MySQL for the robust database system
-- Java Swing for the GUI framework
-- The open-source community for continuous inspiration
+The schema covers students, contacts, courses, prerequisites, departments, academic years, applications and documents. See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md).
 
----
+## Author
 
-**⭐ Don't forget to star this repository if you find it helpful!**
+[Abhyudaya Aware](https://github.com/dragyo7) · Computer Engineering, SVPCET Nagpur

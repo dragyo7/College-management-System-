@@ -50,7 +50,7 @@ public class Main {
      * 
      * @param args Command line arguments. Use "--console" for console mode
      */
-    public static void main(String[] args) {"explanation":"Added comprehensive class-level Javadoc and enhanced main method documentation"}
+    public static void main(String[] args) {
         // Check for command line arguments
         if (args.length > 0 && args[0].equals("--console")) {
             runConsoleMode();
