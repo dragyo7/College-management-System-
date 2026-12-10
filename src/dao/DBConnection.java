@@ -36,10 +36,11 @@ public class DBConnection {
     private static boolean shutdown = false;
     
     // Database connection configuration - UPDATE THESE VALUES AS NEEDED
-    private static final String URL =
-        "jdbc:mysql://localhost:3306/college_admission_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
-    private static final String USER = "root";
-    private static final String PASSWORD = "Mysql123@##";  // ⚠️ IMPORTANT: Update this with your MySQL root password
+    // Read from environment variables so no credentials live in source control.
+    private static final String URL = envOr("DB_URL",
+        "jdbc:mysql://localhost:3306/college_admission_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC");
+    private static final String USER = envOr("DB_USER", "root");
+    private static final String PASSWORD = envOr("DB_PASSWORD", "");
     
     // Connection pool configuration for optimal performance
     private static final int POOL_SIZE = 10;                    // Number of connections in pool
@@ -167,5 +168,10 @@ public class DBConnection {
                 System.err.println("Error closing connection during shutdown: " + e.getMessage());
             }
         }
+    }
+
+    private static String envOr(String key, String fallback) {
+        String v = System.getenv(key);
+        return (v == null || v.isEmpty()) ? fallback : v;
     }
 }

@@ -26,7 +26,16 @@ mysql -u root -p -e "CREATE DATABASE college_admission_db"
 mysql -u root -p college_admission_db < database/schema.sql
 ```
 
-**2. Set your MySQL password** in `src/dao/DBConnection.java` (`USER` and `PASSWORD`).
+**2. Set your database credentials** as environment variables (nothing is stored in the code):
+
+```bash
+# Windows (PowerShell)
+$env:DB_USER="root"; $env:DB_PASSWORD="your-password"
+# macOS / Linux
+export DB_USER=root DB_PASSWORD=your-password
+```
+
+Optional: `DB_URL` overrides the default `jdbc:mysql://localhost:3306/college_admission_db`.
 
 **3. Compile and run** (Windows; on macOS / Linux replace `;` with `:` in the classpath)
 
