@@ -16,10 +16,10 @@ public class StudentDAO {
             "gender=?, email=?, phone=?, address=?, city=?, state=?, postal_code=?, " +
             "nationality=?, category=?, marks_10th=?, marks_12th=?, " +
             "previous_qualification=?, guardian_name=?, guardian_phone=?, " +
-            "guardian_email=?, is_active=?, updated_at=NOW() WHERE id=?";
+            "guardian_email=?, is_active=?, updated_at=NOW() WHERE student_id=?";
 
-    private static final String SQL_SELECT_ALL = "SELECT * FROM Students ORDER BY created_at DESC";
-    private static final String SQL_SELECT_BY_ID = "SELECT * FROM Students WHERE id=?";
+    private static final String SQL_SELECT_ALL = "SELECT * FROM Students";
+    private static final String SQL_SELECT_BY_ID = "SELECT * FROM Students WHERE student_id=?";
     private static final String SQL_SELECT_ACTIVE = "SELECT * FROM Students WHERE is_active=?";
     private static final String SQL_SEARCH = "SELECT * FROM Students WHERE " +
             "CONCAT(first_name, ' ', last_name) LIKE ? OR email LIKE ? OR registration_no LIKE ?";
@@ -28,6 +28,14 @@ public class StudentDAO {
     private static final String SQL_AVG_MARKS = "SELECT AVG(marks_10th) as avg_10th, AVG(marks_12th) as avg_12th FROM Students";
     private static final String SQL_CATEGORIES = "SELECT DISTINCT category FROM Students";
     private static final String SQL_CATEGORY_COUNTS = "SELECT category, COUNT(*) as count FROM Students GROUP BY category";
+
+    // ORDER BY cannot be a bound parameter, so callers pick a key and only these clauses reach the SQL.
+    private static final Map<String, String> SORTS = Map.of(
+            "created_at", "created_at DESC",
+            "name", "first_name, last_name",
+            "marks_10th", "marks_10th DESC",
+            "marks_12th", "marks_12th DESC",
+            "category", "category, marks_12th DESC");
 
     public Student save(Student student) throws DAOException {
         Connection conn = null;
@@ -111,7 +119,7 @@ public class StudentDAO {
     }
 
     public List<Student> getAllStudents() throws DAOException {
-        return getAllStudentsSorted("created_at DESC");
+        return getAllStudentsSorted("created_at");
     }
 
     public List<Student> getAllStudentsSorted(String sortBy) throws DAOException {
@@ -122,7 +130,7 @@ public class StudentDAO {
 
         try {
             conn = DBConnection.getConnection();
-            String sql = SQL_SELECT_ALL + " ORDER BY " + sortBy;
+            String sql = SQL_SELECT_ALL + " ORDER BY " + SORTS.getOrDefault(sortBy, SORTS.get("created_at"));
             ps = conn.prepareStatement(sql);
             rs = ps.executeQuery();
 
@@ -295,7 +303,7 @@ public class StudentDAO {
             rs.getString("email")
         );
 
-        student.setId(rs.getInt("id"));
+        student.setId(rs.getInt("student_id"));
         student.setRegistrationNo(rs.getString("registration_no"));
         student.setDateOfBirth(rs.getTimestamp("date_of_birth"));
         student.setGender(rs.getString("gender"));
@@ -341,7 +349,7 @@ public class StudentDAO {
 
     private Student mapResultSetToStudent(ResultSet rs) throws SQLException {
         Student student = new Student();
-        student.setId(rs.getInt("id"));
+        student.setId(rs.getInt("student_id"));
         student.setRegistrationNo(rs.getString("registration_no"));
         student.setFirstName(rs.getString("first_name"));
         student.setLastName(rs.getString("last_name"));

@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: jdbc:mysql://127.0.0.1:3306/college_admission_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: root
+      DB_PASSWORD: root # the runner's own throwaway MySQL
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: sudo systemctl start mysql.service
+      - run: mysql -u root -proot < database/schema.sql
+      - run: javac -encoding UTF-8 -cp "lib/*:lib/mysql-connector-j-9.5.0/*" -d out/classes $(find src test -name '*.java')
+      - run: java -cp "out/classes:lib/mysql-connector-j-9.5.0/*" StudentDAOTest

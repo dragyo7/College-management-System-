@@ -4,6 +4,12 @@ CREATE DATABASE IF NOT EXISTS college_admission_db;
 USE college_admission_db;
 
 -- Drop tables if they exist (for clean setup)
+DROP VIEW IF EXISTS vw_course_availability;
+
+DROP VIEW IF EXISTS vw_application_status;
+
+DROP PROCEDURE IF EXISTS sp_process_application;
+
 DROP TABLE IF EXISTS ApplicationDocuments;
 
 DROP TABLE IF EXISTS Applications;
@@ -361,7 +367,7 @@ FROM
 ORDER BY a.application_date DESC;
 
 -- Create stored procedure for application processing
-DELIMITER / /
+DELIMITER //
 
 CREATE PROCEDURE sp_process_application(
     IN p_application_id INT,
@@ -384,10 +390,10 @@ BEGIN
     END IF;
 END //
 
-DELIMITER;
+DELIMITER ;
 
 -- Create trigger for application status tracking
-DELIMITER / /
+DELIMITER //
 
 CREATE TRIGGER before_application_update
 BEFORE UPDATE ON Applications
@@ -398,4 +404,4 @@ BEGIN
     END IF;
 END //
 
-DELIMITER;
+DELIMITER ;

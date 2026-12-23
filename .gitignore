@@ -1,0 +1,7 @@
+*.class
+out/
+backups/
+merit_list_*.csv
+.idea/
+.vscode/
+.DS_Store

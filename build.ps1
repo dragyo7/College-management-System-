@@ -29,7 +29,7 @@ function Build-Project {
     param()
     
     Write-Host "Compiling Java files..." -ForegroundColor Yellow
-    $classpath = "lib/mysql-connector-j-9.5.0/*;lib/jakarta-servlet-api-6.0.0/*;."
+    $classpath = "lib/mysql-connector-j-9.5.0/*;lib/*"
     $javaFiles = Get-ChildItem -Path "src" -Filter "*.java" -Recurse | 
                  Select-Object -ExpandProperty FullName
     & javac -d out/classes -cp $classpath $javaFiles
@@ -52,7 +52,11 @@ function Start-Build {
     New-OutputDirs
 
     Write-Host "Initializing database..." -ForegroundColor Yellow
-    & mysql -u root -pMysql123@## -e "source database/schema.sql"
+    # Credentials come from the environment, the same variables the app reads
+    if (-not $env:DB_PASSWORD) { throw "Set DB_USER and DB_PASSWORD first (see README)." }
+    $dbUser = if ($env:DB_USER) { $env:DB_USER } else { "root" }
+    $env:MYSQL_PWD = $env:DB_PASSWORD
+    & mysql -u $dbUser -e "source database/schema.sql"
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to initialize database!"
     }
